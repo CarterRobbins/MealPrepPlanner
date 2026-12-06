@@ -1,3 +1,8 @@
+/*
+App.jsx
+Contains the main layout, navigation, meal management,
+meal selection, and grocery list functionality.
+*/
 import { useState } from "react";
 
 export default function App() {
@@ -6,6 +11,7 @@ export default function App() {
   const [ingredients, setIngredients] = useState("");
   const [meals, setMeals] = useState([]);
   const [selectedMeals, setSelectedMeals] = useState([]);
+  const [removedIngredients, setRemovedIngredients] = useState([]);
 
   // Add a new meal
   function addMeal(event) {
@@ -46,6 +52,13 @@ export default function App() {
       );
     } else {
       setSelectedMeals([...selectedMeals, mealItem]);
+
+      // Restore removed ingredients for the selected meal
+      setRemovedIngredients(
+        removedIngredients.filter(
+          (ingredient) => !mealItem.ingredients.includes(ingredient)
+        )
+      );
     }
   }
 
@@ -54,7 +67,14 @@ export default function App() {
     ...new Set(
       selectedMeals.flatMap((item) => item.ingredients)
     )
-  ];
+  ].filter(
+    (ingredient) => !removedIngredients.includes(ingredient)
+  );
+
+  // Remove an ingredient from the grocery list
+  function removeIngredient(ingredient) {
+    setRemovedIngredients([...removedIngredients, ingredient]);
+  }
 
   return (
     <div className="min-h-screen bg-gray-100 flex flex-col">
@@ -72,8 +92,8 @@ export default function App() {
                 key={tab}
                 onClick={() => setActiveTab(tab)}
                 className={`cursor-pointer pb-1 ${activeTab === tab
-                    ? "border-b-2 border-white font-bold"
-                    : "hover:text-green-200"
+                  ? "border-b-2 border-white font-bold"
+                  : "hover:text-green-200"
                   }`}
               >
                 {tab}
@@ -268,10 +288,22 @@ export default function App() {
               </p>
             )}
 
-            <ul className="list-disc pl-6">
+            <ul>
               {groceryList.map((ingredient) => (
-                <li key={ingredient} className="border-b py-3">
-                  {ingredient}
+                <li
+                  key={ingredient}
+                  className="border-b py-3 flex items-center justify-between"
+                >
+                  <span>{ingredient}</span>
+
+                  <button
+                    onClick={() => removeIngredient(ingredient)}
+                    aria-label={`Remove ${ingredient}`}
+                    className="text-red-600 hover:text-red-800
+                   text-2xl font-bold cursor-pointer"
+                  >
+                    &times;
+                  </button>
                 </li>
               ))}
             </ul>
