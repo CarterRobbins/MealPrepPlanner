@@ -38,7 +38,7 @@ export default function App() {
     );
   }
 
-  // Select or deselect a meal
+  // Select or Deselect a meal
   function selectMeal(mealItem) {
     if (selectedMeals.some((item) => item.id === mealItem.id)) {
       setSelectedMeals(
@@ -71,11 +71,10 @@ export default function App() {
               <button
                 key={tab}
                 onClick={() => setActiveTab(tab)}
-                className={`cursor-pointer pb-1 ${
-                  activeTab === tab
+                className={`cursor-pointer pb-1 ${activeTab === tab
                     ? "border-b-2 border-white font-bold"
                     : "hover:text-green-200"
-                }`}
+                  }`}
               >
                 {tab}
               </button>
@@ -88,15 +87,50 @@ export default function App() {
 
         {/* Home Tab */}
         {activeTab === "Home" && (
-          <section className="text-center py-10">
-            <h2 className="text-4xl font-bold text-green-800">
-              Plan Your Meals With Ease
-            </h2>
+          <>
+            <section className="text-center py-10">
+              <h2 className="text-4xl font-bold text-green-800">
+                Plan Your Meals With Ease
+              </h2>
 
-            <p className="text-gray-600 mt-4">
-              Organize your meals and simplify your grocery shopping.
-            </p>
-          </section>
+              <p className="text-gray-600 mt-4">
+                Organize your meals and simplify your grocery shopping.
+              </p>
+            </section>
+
+            <section className="bg-white rounded-lg shadow p-6">
+              <h2 className="text-2xl font-bold text-green-800 mb-4">
+                Your Meal Plan
+              </h2>
+
+              {selectedMeals.length === 0 && (
+                <p className="text-gray-500">
+                  No meals selected yet.
+                </p>
+              )}
+
+              <ul className="flex flex-col gap-3">
+                {selectedMeals.map((mealItem) => (
+                  <li
+                    key={mealItem.id}
+                    className="border rounded-lg p-4 flex items-center gap-3"
+                  >
+                    <span className="text-2xl" aria-hidden="true">
+                      🍴
+                    </span>
+
+                    <span className="text-lg font-medium">
+                      {mealItem.name}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+
+              <p aria-live="polite" className="text-gray-500 mt-4">
+                {selectedMeals.length} meals selected
+              </p>
+            </section>
+          </>
         )}
 
         {/* Add Meal Tab */}
@@ -203,12 +237,11 @@ export default function App() {
                     (item) => item.id === mealItem.id
                   )}
                   className={`text-white px-4 py-2 rounded-lg mt-4
-                    cursor-pointer ${
-                      selectedMeals.some(
-                        (item) => item.id === mealItem.id
-                      )
-                        ? "bg-gray-600 hover:bg-gray-700"
-                        : "bg-green-700 hover:bg-green-800"
+                    cursor-pointer ${selectedMeals.some(
+                    (item) => item.id === mealItem.id
+                  )
+                      ? "bg-gray-600 hover:bg-gray-700"
+                      : "bg-green-700 hover:bg-green-800"
                     }`}
                 >
                   {selectedMeals.some(
