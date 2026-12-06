@@ -47,3 +47,11 @@ Open the URL displayed in the terminal.
 
 - [React Documentation](https://react.dev/)
 - [Tailwind CSS Documentation](https://tailwindcss.com/docs)
+
+## AI Use
+
+Open AI was used to assist with the following
+
+- Styling the application using Tailwind CSS. 
+- Learning how to use a Set to prevent duplicate ingredienst
+from apppearing in the grocery list.
