@@ -5,21 +5,23 @@ export default function App() {
   const [meal, setMeal] = useState("");
   const [ingredients, setIngredients] = useState("");
   const [meals, setMeals] = useState([]);
+  const [selectedMeals, setSelectedMeals] = useState([]);
 
+  // Add a new meal
   function addMeal(event) {
     event.preventDefault();
 
-    if (meal.trim() !== "" && ingredients.trim() !== "") {
-      const newMeal = {
-        name: meal.trim(),
-        ingredients: ingredients.split(",").map(
-          (ingredient) => ingredient.trim()
-        ).filter((ingredient) => ingredient !== "")
-      };
+    const ingredientList = ingredients
+      .split(",")
+      .map((ingredient) => ingredient.trim())
+      .filter((ingredient) => ingredient !== "");
 
-      if (newMeal.ingredients.length === 0) {
-        return;
-      }
+    if (meal.trim() !== "" && ingredientList.length > 0) {
+      const newMeal = {
+        id: crypto.randomUUID(),
+        name: meal.trim(),
+        ingredients: ingredientList
+      };
 
       setMeals([...meals, newMeal]);
       setMeal("");
@@ -27,9 +29,32 @@ export default function App() {
     }
   }
 
-  function removeMeal(mealIndex) {
-    setMeals(meals.filter((mealItem, index) => index !== mealIndex));
+  // Remove a meal
+  function removeMeal(mealId) {
+    setMeals(meals.filter((item) => item.id !== mealId));
+
+    setSelectedMeals(
+      selectedMeals.filter((item) => item.id !== mealId)
+    );
   }
+
+  // Select or deselect a meal
+  function selectMeal(mealItem) {
+    if (selectedMeals.some((item) => item.id === mealItem.id)) {
+      setSelectedMeals(
+        selectedMeals.filter((item) => item.id !== mealItem.id)
+      );
+    } else {
+      setSelectedMeals([...selectedMeals, mealItem]);
+    }
+  }
+
+  // Generate grocery list
+  const groceryList = [
+    ...new Set(
+      selectedMeals.flatMap((item) => item.ingredients)
+    )
+  ];
 
   return (
     <div className="min-h-screen bg-gray-100 flex flex-col">
@@ -118,7 +143,7 @@ export default function App() {
               <button
                 type="submit"
                 className="bg-green-700 hover:bg-green-800
-                           text-white p-3 rounded-lg"
+                           text-white p-3 rounded-lg cursor-pointer"
               >
                 Add Meal
               </button>
@@ -130,51 +155,72 @@ export default function App() {
           </section>
         )}
 
-      {/* Possible Meals Tab */}
-      {activeTab === "Possible Meals" && (
-        <section className="bg-white rounded-lg shadow p-6">
-          <h2 className="text-2xl font-bold mb-4">
-            Possible Meals
-          </h2>
+        {/* Possible Meals Tab */}
+        {activeTab === "Possible Meals" && (
+          <section className="bg-white rounded-lg shadow p-6">
+            <h2 className="text-2xl font-bold mb-4">
+              Possible Meals
+            </h2>
 
-        {meals.length === 0 && (
-          <p className="text-gray-500">
-            No meals added yet.
-          </p>
-        )}
+            {meals.length === 0 && (
+              <p className="text-gray-500">
+                No meals added yet.
+              </p>
+            )}
 
-        {meals.map((mealItem, index) => (
-          <div
-            key={index}
-            className="border rounded-lg p-4 mb-4 relative"
-          >
-            <button
-              onClick={() => removeMeal(index)}
-              aria-label={`Remove ${mealItem.name}`}
-              className="absolute top-2 right-3 text-red-600
-                     hover:text-red-800 text-2xl font-bold
-                     cursor-pointer"
-            >
-              &times;
-            </button>
+            {meals.map((mealItem) => (
+              <div
+                key={mealItem.id}
+                className="border rounded-lg p-4 mb-4 relative"
+              >
+                <button
+                  onClick={() => removeMeal(mealItem.id)}
+                  aria-label={`Remove ${mealItem.name}`}
+                  className="absolute top-2 right-3 text-red-600
+                             hover:text-red-800 text-2xl font-bold
+                             cursor-pointer"
+                >
+                  &times;
+                </button>
 
-            <h3 className="text-xl font-bold text-green-800 pr-8">
-              {mealItem.name}
-            </h3>
+                <h3 className="text-xl font-bold text-green-800 pr-8">
+                  {mealItem.name}
+                </h3>
 
-            <h4 className="font-bold mt-2">
-              Ingredients:
-            </h4>
+                <h4 className="font-bold mt-2">
+                  Ingredients:
+                </h4>
 
-            <ul className="list-disc pl-6">
-              {mealItem.ingredients.map((ingredient, index) => (
-                <li key={index}>{ingredient}</li>
+                <ul className="list-disc pl-6">
+                  {mealItem.ingredients.map((ingredient, index) => (
+                    <li key={index}>{ingredient}</li>
+                  ))}
+                </ul>
+
+                <button
+                  onClick={() => selectMeal(mealItem)}
+                  aria-pressed={selectedMeals.some(
+                    (item) => item.id === mealItem.id
+                  )}
+                  className={`text-white px-4 py-2 rounded-lg mt-4
+                    cursor-pointer ${
+                      selectedMeals.some(
+                        (item) => item.id === mealItem.id
+                      )
+                        ? "bg-gray-600 hover:bg-gray-700"
+                        : "bg-green-700 hover:bg-green-800"
+                    }`}
+                >
+                  {selectedMeals.some(
+                    (item) => item.id === mealItem.id
+                  )
+                    ? "Deselect Meal"
+                    : "Select Meal"}
+                </button>
+              </div>
             ))}
-        </ul>
-      </div>
-    ))}
-  </section>
-)}
+          </section>
+        )}
 
         {/* Grocery List Tab */}
         {activeTab === "Grocery List" && (
@@ -183,9 +229,19 @@ export default function App() {
               Grocery List
             </h2>
 
-            <p className="text-gray-500">
-              No groceries added yet.
-            </p>
+            {groceryList.length === 0 && (
+              <p className="text-gray-500">
+                No groceries added yet.
+              </p>
+            )}
+
+            <ul className="list-disc pl-6">
+              {groceryList.map((ingredient) => (
+                <li key={ingredient} className="border-b py-3">
+                  {ingredient}
+                </li>
+              ))}
+            </ul>
           </section>
         )}
 
