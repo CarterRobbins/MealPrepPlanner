@@ -1,4 +1,4 @@
-# MealPrep Planner
+# Meal Prep Planner
 
 MealPrep Planner is a web application designed to help users
 discover recipes, plan meals, and organize grocery shopping lists.

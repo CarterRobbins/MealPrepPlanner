@@ -117,7 +117,7 @@ export default function App() {
       {/* Header */}
       <header className="bg-green-700 text-white p-5">
         <h1 className="text-3xl font-bold">
-          MealPrep Planner
+          Meal Prep Planner
         </h1>
 
         <nav className="flex flex-wrap gap-6 mt-4">
