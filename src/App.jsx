@@ -3,36 +3,71 @@ App.jsx
 Contains the main layout, navigation, meal management,
 meal selection, and grocery list functionality.
 */
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 export default function App() {
   const [activeTab, setActiveTab] = useState("Home");
   const [meal, setMeal] = useState("");
   const [ingredients, setIngredients] = useState("");
-  const [meals, setMeals] = useState([]);
-  const [selectedMeals, setSelectedMeals] = useState([]);
-  const [removedIngredients, setRemovedIngredients] = useState([]);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+  // Loads Locally Saved Information
+  const [meals, setMeals] = useState(() => {
+    return JSON.parse(localStorage.getItem("meals")) || [];
+  });
+
+  const [selectedMeals, setSelectedMeals] = useState(() => {
+    return JSON.parse(localStorage.getItem("selectedMeals")) || [];
+  });
+
+  const [removedIngredients, setRemovedIngredients] = useState(() => {
+    return JSON.parse(localStorage.getItem("removedIngredients")) || [];
+  });
+  // Save Information Locally
+  useEffect(() => {
+    localStorage.setItem("meals", JSON.stringify(meals));
+  }, [meals]);
+
+  useEffect(() => {
+    localStorage.setItem("selectedMeals", JSON.stringify(selectedMeals));
+  }, [selectedMeals]);
+
+  useEffect(() => {
+    localStorage.setItem("removedIngredients", JSON.stringify(removedIngredients));
+  }, [removedIngredients]);
 
   // Add a new meal
   function addMeal(event) {
     event.preventDefault();
+    setSuccess("");
 
     const ingredientList = ingredients
       .split(",")
       .map((ingredient) => ingredient.trim())
       .filter((ingredient) => ingredient !== "");
 
-    if (meal.trim() !== "" && ingredientList.length > 0) {
-      const newMeal = {
-        id: crypto.randomUUID(),
-        name: meal.trim(),
-        ingredients: ingredientList
-      };
-
-      setMeals([...meals, newMeal]);
-      setMeal("");
-      setIngredients("");
+    if (meal.trim() === "") {
+      setError("Please enter a meal name.");
+      return;
     }
+
+    if (ingredientList.length === 0) {
+      setError("Please enter at least one ingredient.");
+      return;
+    }
+
+    setError("");
+
+    const newMeal = {
+      id: crypto.randomUUID(),
+      name: meal.trim(),
+      ingredients: ingredientList
+    };
+
+    setMeals([...meals, newMeal]);
+    setMeal("");
+    setIngredients("");
+    setSuccess("Meal successfully added")
   }
 
   // Remove a meal
@@ -91,6 +126,7 @@ export default function App() {
               <button
                 key={tab}
                 onClick={() => setActiveTab(tab)}
+                aria-current={activeTab === tab ? "page" : undefined}
                 className={`cursor-pointer pb-1 ${activeTab === tab
                   ? "border-b-2 border-white font-bold"
                   : "hover:text-green-200"
@@ -192,6 +228,16 @@ export default function App() {
 
               <p className="text-sm text-gray-500">
                 Separate each ingredient with a comma.
+              </p>
+
+              {error && (
+                <p role="alert" className="text-red-600">
+                  {error}
+                </p>
+              )}
+
+              <p role="status" className="text-green-700">
+                {success}
               </p>
 
               <button
